@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}@media print{body{background:#fff;padding:0}.panel{break-inside:avoid;border:1px solid #bbb}.opts button{display:none}.wrap{max-width:none}input,select{border:0;background:#fff}}\n
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}@media print{body{background:#fff;padding:0}.panel{break-inside:avoid;border:1px solid #bbb}.opts button{display:none}.wrap{max-width:none}input,select{border:0;background:#fff}}\n
 /* Responsive form layout: prevent labels and controls from colliding. */
 @media (max-width: 760px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -96,12 +96,12 @@ td.bad{color:var(--bad)} td.good{color:var(--good)}
   <section class="panel" aria-labelledby="h-loan">
     <h2 id="h-loan">Loan</h2>
     <div class="grid">
-      <label for="price">House price (â‚¹ lakh)<input id="price" type="number" inputmode="decimal" step="any" min="0" value="60"></label>
-      <label for="down">Down payment (â‚¹ lakh)<input id="down" type="number" inputmode="decimal" step="any" min="0" value="12"></label>
+      <label for="price">House price (&#8377; lakh)<input id="price" type="number" inputmode="decimal" step="any" min="0" value="60"></label>
+      <label for="down">Down payment (&#8377; lakh)<input id="down" type="number" inputmode="decimal" step="any" min="0" value="12"></label>
       <label for="rate">Loan interest (% a year)<input id="rate" type="number" inputmode="decimal" step="any" min="0" value="9"></label>
       <label for="years">Loan tenure (years)<input id="years" type="number" inputmode="numeric" step="1" min="1" max="40" value="20"></label>
       <label for="pre">Construction months (interest only)<input id="pre" type="number" inputmode="numeric" step="1" min="0" value="0"></label>
-      <label for="pocket">EMI paid from your pocket (â‚¹ a month)<input id="pocket" type="number" inputmode="decimal" step="any" min="0" value="0"></label>
+      <label for="pocket">EMI paid from your pocket (&#8377; a month)<input id="pocket" type="number" inputmode="decimal" step="any" min="0" value="0"></label>
     </div>
     <div class="derived" id="derived"></div>
   </section>
@@ -134,9 +134,9 @@ td.bad{color:var(--bad)} td.good{color:var(--good)}
     <div class="grid">
       <label for="rate2">Revised loan rate (% a year)<input id="rate2" type="number" step="any" min="0" value="9"></label>
       <label for="changeYear">Rate changes after year<input id="changeYear" type="number" step="1" min="1" value="5"></label>
-      <label for="prepay">Extra monthly principal prepayment (â‚¹)<input id="prepay" type="number" step="any" min="0" value="0"></label>
+      <label for="prepay">Extra monthly principal prepayment (&#8377;)<input id="prepay" type="number" step="any" min="0" value="0"></label>
       <label for="inflation">Inflation (% a year)<input id="inflation" type="number" step="any" min="0" value="5"></label>
-      <label for="extraDown">Additional down payment from other cash (â‚¹ lakh)<input id="extraDown" type="number" step="any" min="0" value="0"></label>
+      <label for="extraDown">Additional down payment from other cash (&#8377; lakh)<input id="extraDown" type="number" step="any" min="0" value="0"></label>
     </div>
     <p class="hint">The revised rate is applied after the selected loan year. EMI is recalculated for the remaining tenure. Extra prepayment is additional to EMI and is funded using the same pocket/SWP split.</p>
   </section>
@@ -309,9 +309,9 @@ function short(v){
 }
 function inr(v){
   const a = Math.abs(v);
-  if (a >= 1e7) return 'â‚¹' + (v/1e7).toFixed(2) + ' Cr';
-  if (a >= 1e5) return 'â‚¹' + (v/1e5).toFixed(2) + ' L';
-  return 'â‚¹' + Math.round(v).toLocaleString('en-IN');
+  if (a >= 1e7) return '&#8377;' + (v/1e7).toFixed(2) + ' Cr';
+  if (a >= 1e5) return '&#8377;' + (v/1e5).toFixed(2) + ' L';
+  return '&#8377;' + Math.round(v).toLocaleString('en-IN');
 }
 function niceMax(v){
   if (v <= 0) return 1;
@@ -342,7 +342,7 @@ function buildFunds(){
     return `<div class="fund"><div class="grid">
       <label class="name" for="f${n}n">Fund ${n} name<input id="f${n}n" type="text" value="${d.n}" placeholder="Optional"></label>
       <label for="f${n}t">Type<select id="f${n}t"><option value="equity"${d.t==='equity'?' selected':''}>Equity</option><option value="safe"${d.t==='safe'?' selected':''}>Arbitrage or debt</option></select></label>
-      <label for="f${n}a">Amount (â‚¹ lakh)<input id="f${n}a" type="number" inputmode="decimal" step="any" min="0" value="${d.a}"></label>
+      <label for="f${n}a">Amount (&#8377; lakh)<input id="f${n}a" type="number" inputmode="decimal" step="any" min="0" value="${d.a}"></label>
       <label for="f${n}r">Return (% a year)<input id="f${n}r" type="number" inputmode="decimal" step="any" value="${d.r}"></label>
       <label for="f${n}x">Tax on gains (%)<input id="f${n}x" type="number" inputmode="decimal" step="any" min="0" max="100" value="${d.x}"></label>
     </div></div>`;
@@ -436,11 +436,11 @@ function render(){
     keys.map(k => {
       const r = sim(p, k);
       const bad = r.firstShort !== null;
-      return `<tr class="${k === scen ? 'cur' : ''}"><td>${SCEN_LABEL[k]}</td><td class="${bad ? 'bad' : 'good'}">${bad ? 'Runs out at ' + runsOut(r) : 'Lasts the full term'}</td><td>${inr(r.finalNet)}</td><td>${bad ? inr(r.shortTotal) : 'â€“'}</td></tr>`;
+      return `<tr class="${k === scen ? 'cur' : ''}"><td>${SCEN_LABEL[k]}</td><td class="${bad ? 'bad' : 'good'}">${bad ? 'Runs out at ' + runsOut(r) : 'Lasts the full term'}</td><td>${inr(r.finalNet)}</td><td>${bad ? inr(r.shortTotal) : '&ndash;'}</td></tr>`;
     }).join('') + '</tbody>';
 
   $('years-table').innerHTML = '<thead><tr><th>Year</th><th>Loan balance</th><th>Fund value</th><th>Withdrawn</th><th>Tax paid</th><th>Short by</th></tr></thead><tbody>' +
-    res.rows.map(r => `<tr><td>${r.y}</td><td>${inr(r.loan)}</td><td>${inr(r.corpus)}</td><td>${r.y ? inr(r.wd) : 'â€“'}</td><td>${r.y ? inr(r.tax) : 'â€“'}</td><td class="${r.short > 0.5 ? 'bad' : ''}">${r.short > 0.5 ? inr(r.short) : 'â€“'}</td></tr>`).join('') + '</tbody>';
+    res.rows.map(r => `<tr><td>${r.y}</td><td>${inr(r.loan)}</td><td>${inr(r.corpus)}</td><td>${r.y ? inr(r.wd) : '&ndash;'}</td><td>${r.y ? inr(r.tax) : '&ndash;'}</td><td class="${r.short > 0.5 ? 'bad' : ''}">${r.short > 0.5 ? inr(r.short) : '&ndash;'}</td></tr>`).join('') + '</tbody>';
 
   const yearsForReal = Math.max(0, p.years);
   const realFinal = res.finalNet / Math.pow(1 + p.inflation/100, yearsForReal);
@@ -451,7 +451,7 @@ function render(){
   const downExtra = Math.min(p.extraDown*1e5, Math.max(0, p.loan-1), p.funds.reduce((s,f)=>s+f.amt,0));
   const downPlan = {...base, loan:Math.max(0,base.loan-downExtra), funds:base.funds.map(f=>({...f}))};
   const downResult = downPlan.loan > 0 ? sim(downPlan, scen) : {firstShort:null,finalNet:downPlan.funds.reduce((s,f)=>s+f.amt,0),shortTotal:0,interest:0};
-  const outcome = r => r.firstShort === null ? `Survives Â· ${inr(r.finalNet)} left` : `Depleted Â· ${inr(r.shortTotal)} extra needed`;
+  const outcome = r => r.firstShort === null ? `Survives &middot; ${inr(r.finalNet)} left` : `Depleted &middot; ${inr(r.shortTotal)} extra needed`;
   $('comparison').innerHTML = '<thead><tr><th>Strategy</th><th>Investment outcome</th><th>Loan interest</th><th>Cash-flow source</th></tr></thead><tbody>' +
     `<tr><td>SWP pays EMI</td><td>${outcome(swp)}</td><td>${inr(swp.interest)}</td><td>Portfolio withdrawals</td></tr>`+
     `<tr><td>Salary pays EMI</td><td>${inr(salaryPlan.finalNet)} projected fund value</td><td>${inr(salaryPlan.interest)}</td><td>Monthly income</td></tr>`+
