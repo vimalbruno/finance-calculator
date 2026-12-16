@@ -40,6 +40,10 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
 .wrap{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.header-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.header-row h1{flex:1}
+@media (max-width:520px){.header-row{align-items:center}.header-row h1{font-size:1.5rem}}
+#themeToggle{flex:none;white-space:nowrap}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.1;margin:0;text-wrap:balance}
 h2{font-family:var(--display);font-weight:500;font-size:1.15rem;margin:0 0 12px}
 p{margin:0}
@@ -89,7 +93,10 @@ td.bad{color:var(--bad)} td.good{color:var(--good)}
 
 <div class="wrap">
   <header>
-    <h1>Home Loan SWP Planner</h1>
+    <div class="header-row">
+      <h1>Home Loan SWP Planner</h1>
+      <button type="button" id="themeToggle" aria-pressed="false">Use dark mode</button>
+    </div>
     <p class="sub">Take a loan, keep your money invested, and pay the EMI by systematic withdrawals. Check whether the funds can carry the loan, including a market crash.</p>
   </header>
 
@@ -463,6 +470,27 @@ function render(){
   for(let j=0;j<45;j++){ const mid=(lo+hi)/2; const q={...p,funds:p.funds.map(f=>({...f,r:mid*100}))}; const z=sim(q,scen); if(z.firstShort===null){threshold=mid;hi=mid;}else lo=mid; }
   $('breakeven').innerHTML = `<span>Approximate uniform annual return needed to avoid fund depletion in this scenario: <b>${threshold===null?'Not found':(threshold*100).toFixed(2)+'%'}</b></span><span>Inflation-adjusted ending corpus: <b>${inr(realFinal)}</b></span>`;
 }
+
+const themeToggle = $('themeToggle');
+function applyTheme(theme, save){
+  document.documentElement.dataset.theme = theme;
+  const dark = theme === 'dark';
+  themeToggle.textContent = dark ? 'Use light mode' : 'Use dark mode';
+  themeToggle.setAttribute('aria-pressed', String(dark));
+  themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  if(save){
+    try { localStorage.setItem('homeLoanSwpTheme', theme); } catch (_) {}
+  }
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('homeLoanSwpTheme'); } catch (_) {}
+const initialTheme = savedTheme === 'dark' || savedTheme === 'light'
+  ? savedTheme
+  : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+applyTheme(initialTheme, false);
+themeToggle.addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+});
 
 buildFunds();
 document.addEventListener('input', render);
