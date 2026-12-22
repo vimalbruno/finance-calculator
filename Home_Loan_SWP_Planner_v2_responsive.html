@@ -1,4 +1,6 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}@media print{body{background:#fff;padding:0}.panel{break-inside:avoid;border:1px solid #bbb}.opts button{display:none}.wrap{max-width:none}input,select{border:0;background:#fff}}\n
+<!doctype html><html><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}@media print{body{background:#fff;padding:0}.panel{break-inside:avoid;border:1px solid #bbb}.opts button{display:none}.wrap{max-width:none}input,select{border:0;background:#fff}}\n
 /* Responsive form layout: prevent labels and controls from colliding. */
 @media (max-width: 760px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -103,12 +105,12 @@ td.bad{color:var(--bad)} td.good{color:var(--good)}
   <section class="panel" aria-labelledby="h-loan">
     <h2 id="h-loan">Loan</h2>
     <div class="grid">
-      <label for="price">House price (&#8377; lakh)<input id="price" type="number" inputmode="decimal" step="any" min="0" value="60"></label>
-      <label for="down">Down payment (&#8377; lakh)<input id="down" type="number" inputmode="decimal" step="any" min="0" value="12"></label>
-      <label for="rate">Loan interest (% a year)<input id="rate" type="number" inputmode="decimal" step="any" min="0" value="9"></label>
+      <label for="price">House price (&#8377; lakh)<input id="price" type="number" inputmode="decimal" step="any" min="0" max="10000" value="60"></label>
+      <label for="down">Down payment (&#8377; lakh)<input id="down" type="number" inputmode="decimal" step="any" min="0" max="10000" value="12"></label>
+      <label for="rate">Loan interest (% a year)<input id="rate" type="number" inputmode="decimal" step="any" min="0" max="100" value="9"></label>
       <label for="years">Loan tenure (years)<input id="years" type="number" inputmode="numeric" step="1" min="1" max="40" value="20"></label>
-      <label for="pre">Construction months (interest only)<input id="pre" type="number" inputmode="numeric" step="1" min="0" value="0"></label>
-      <label for="pocket">EMI paid from your pocket (&#8377; a month)<input id="pocket" type="number" inputmode="decimal" step="any" min="0" value="0"></label>
+      <label for="pre">Construction months (interest only)<input id="pre" type="number" inputmode="numeric" step="1" min="0" max="480" value="0"></label>
+      <label for="pocket">EMI paid from your pocket (&#8377; a month)<input id="pocket" type="number" inputmode="decimal" step="any" min="0" max="1000000000" value="0"></label>
     </div>
     <div class="derived" id="derived"></div>
   </section>
@@ -139,11 +141,11 @@ td.bad{color:var(--bad)} td.good{color:var(--good)}
   <section class="panel" aria-labelledby="h-advanced">
     <h2 id="h-advanced">Advanced planning assumptions</h2>
     <div class="grid">
-      <label for="rate2">Revised loan rate (% a year)<input id="rate2" type="number" step="any" min="0" value="9"></label>
-      <label for="changeYear">Rate changes after year<input id="changeYear" type="number" step="1" min="1" value="5"></label>
-      <label for="prepay">Extra monthly principal prepayment (&#8377;)<input id="prepay" type="number" step="any" min="0" value="0"></label>
-      <label for="inflation">Inflation (% a year)<input id="inflation" type="number" step="any" min="0" value="5"></label>
-      <label for="extraDown">Additional down payment from other cash (&#8377; lakh)<input id="extraDown" type="number" step="any" min="0" value="0"></label>
+      <label for="rate2">Revised loan rate (% a year)<input id="rate2" type="number" step="any" min="0" max="100" value="9"></label>
+      <label for="changeYear">Rate changes after year<input id="changeYear" type="number" step="1" min="1" max="40" value="5"></label>
+      <label for="prepay">Extra monthly principal prepayment (&#8377;)<input id="prepay" type="number" step="any" min="0" max="1000000000" value="0"></label>
+      <label for="inflation">Inflation (% a year)<input id="inflation" type="number" step="any" min="0" max="100" value="5"></label>
+      <label for="extraDown">Additional down payment from other cash (&#8377; lakh)<input id="extraDown" type="number" step="any" min="0" max="10000" value="0"></label>
     </div>
     <p class="hint">The revised rate is applied after the selected loan year. EMI is recalculated for the remaining tenure. Extra prepayment is additional to EMI and is funded using the same pocket/SWP split.</p>
   </section>
@@ -215,7 +217,9 @@ const FUND_DEFAULTS = [
 
 // BEGIN-SIM
 function emiOf(P, rate, n){
-  const i = rate/1200;
+  if (!Number.isFinite(P) || P <= 0 || !Number.isFinite(n) || n <= 0) return 0;
+  const safeRate = Math.min(100, Math.max(0, Number.isFinite(rate) ? rate : 0));
+  const i = safeRate/1200;
   if (i === 0) return P/n;
   const k = Math.pow(1+i, n);
   return P*i*k/(k-1);
@@ -247,14 +251,18 @@ function sellNet(f, net){
   return S - net;
 }
 function sim(p, scenKey){
-  const N = p.pre + p.years*12;
+  // Defense in depth: never let a malformed caller create an unbounded simulation.
+  // At most 40 loan years plus 40 construction months = 960 monthly iterations.
+  const preMonths = Math.min(480, Math.max(0, Math.floor(Number.isFinite(p.pre) ? p.pre : 0)));
+  const loanMonths = Math.min(480, Math.max(12, Math.round(Number.isFinite(p.years) ? p.years : 1)*12));
+  const N = preMonths + loanMonths;
   const H = Math.ceil(N/12);
   const map = scenMap(scenKey, H);
   let bal = p.loan, interest = 0, pocketTotal = 0, taxTotal = 0, wdTotal = 0;
   let firstShort = null, shortTotal = 0, yWd = 0, yTax = 0, yShort = 0;
   const fs = p.funds.map(f => ({...f, V:f.amt, B:f.amt}));
   const startGross = fs.reduce((s,f) => s + f.V, 0);
-  let currentEmi = emiOf(p.loan, p.rate, p.years*12);
+  let currentEmi = emiOf(p.loan, p.rate, loanMonths);
   const rows = [{y:0, loan:bal, corpus:startGross, wd:0, tax:0, short:0}];
   for (let m = 0; m < N; m++){
     const y = Math.floor(m/12) + 1;
@@ -262,12 +270,12 @@ function sim(p, scenKey){
     const activeRate = (p.rate2 !== undefined && p.changeYear !== undefined && y > p.changeYear) ? p.rate2 : p.rate;
     const i = activeRate/1200;
     let pay = 0;
-    if (m < p.pre){
+    if (m < preMonths){
       pay = bal > 0 ? bal*i : 0;
       interest += pay;
     } else if (bal > 0.005) {
-      if (m === p.pre || (m === p.pre + p.changeYear*12)) {
-        const remainingMonths = Math.max(1, p.years*12 - (m-p.pre));
+      if (m === preMonths || (m === preMonths + p.changeYear*12)) {
+        const remainingMonths = Math.max(1, loanMonths - (m-preMonths));
         currentEmi = emiOf(bal, activeRate, remainingMonths);
       }
       const it = bal*i;
@@ -349,38 +357,44 @@ function buildFunds(){
     return `<div class="fund"><div class="grid">
       <label class="name" for="f${n}n">Fund ${n} name<input id="f${n}n" type="text" value="${d.n}" placeholder="Optional"></label>
       <label for="f${n}t">Type<select id="f${n}t"><option value="equity"${d.t==='equity'?' selected':''}>Equity</option><option value="safe"${d.t==='safe'?' selected':''}>Arbitrage or debt</option></select></label>
-      <label for="f${n}a">Amount (&#8377; lakh)<input id="f${n}a" type="number" inputmode="decimal" step="any" min="0" value="${d.a}"></label>
-      <label for="f${n}r">Return (% a year)<input id="f${n}r" type="number" inputmode="decimal" step="any" value="${d.r}"></label>
+      <label for="f${n}a">Amount (&#8377; lakh)<input id="f${n}a" type="number" inputmode="decimal" step="any" min="0" max="10000" value="${d.a}"></label>
+      <label for="f${n}r">Return (% a year)<input id="f${n}r" type="number" inputmode="decimal" step="any" min="-99" max="100" value="${d.r}"></label>
       <label for="f${n}x">Tax on gains (%)<input id="f${n}x" type="number" inputmode="decimal" step="any" min="0" max="100" value="${d.x}"></label>
     </div></div>`;
   }).join('');
 }
-const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) ? v : d; };
+const num = (id, d) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : d; };
+const bounded = (id, d, min, max) => Math.min(max, Math.max(min, num(id, d)));
 
 function readParams(){
   const funds = [];
   for (let n = 1; n <= 4; n++){
     const raw = $(`f${n}a`).value.trim();
     const amt = parseFloat(raw);
-    if (raw === '' || !isFinite(amt) || amt <= 0) continue;
+    if (raw === '' || !Number.isFinite(amt) || amt <= 0) continue;
+    // Cap in lakh before converting to rupees to prevent overflow.
+    const amountLakh = Math.min(10000, Math.max(0, amt));
+    if (amountLakh <= 0) continue;
     funds.push({
       name: $(`f${n}n`).value.trim() || `Fund ${n}`,
-      t: $(`f${n}t`).value, amt: amt*1e5,
-      r: num(`f${n}r`, 0), tax: Math.min(100, Math.max(0, num(`f${n}x`, 0)))
+      t: $(`f${n}t`).value, amt: amountLakh*1e5,
+      r: bounded(`f${n}r`, 0, -99, 100),
+      tax: bounded(`f${n}x`, 0, 0, 100)
     });
   }
-  const price = Math.max(0, num('price', 0)), down = Math.max(0, num('down', 0));
+  const price = bounded('price', 0, 0, 10000);
+  const down = bounded('down', 0, 0, 10000);
   return {
     price, down, loan: (price - down)*1e5,
-    rate: Math.max(0, num('rate', 0)),
-    rate2: Math.max(0, num('rate2', num('rate', 0))),
-    changeYear: Math.min(40, Math.max(1, Math.round(num('changeYear', 5)))),
-    prepay: Math.max(0, num('prepay', 0)),
-    inflation: Math.max(0, num('inflation', 5)),
-    extraDown: Math.max(0, num('extraDown', 0)),
-    years: Math.min(40, Math.max(1, Math.round(num('years', 20)))),
-    pre: Math.max(0, Math.round(num('pre', 0))),
-    pocket: Math.max(0, num('pocket', 0)),
+    rate: bounded('rate', 0, 0, 100),
+    rate2: bounded('rate2', num('rate', 0), 0, 100),
+    changeYear: Math.round(bounded('changeYear', 5, 1, 40)),
+    prepay: bounded('prepay', 0, 0, 1000000000),
+    inflation: bounded('inflation', 5, 0, 100),
+    extraDown: bounded('extraDown', 0, 0, 10000),
+    years: Math.round(bounded('years', 20, 1, 40)),
+    pre: Math.round(bounded('pre', 0, 0, 480)),
+    pocket: bounded('pocket', 0, 0, 1000000000),
     order: $('order').value, funds
   };
 }
